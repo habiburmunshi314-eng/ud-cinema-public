@@ -1,0 +1,35 @@
+name: Render sky documentary test
+on:
+  workflow_dispatch:
+    inputs:
+      seconds:
+        type: choice
+        description: Silent visual demo in seconds
+        options: ['600', '38']
+        default: '600'
+        required: true
+permissions:
+  contents: read
+jobs:
+  render:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: python3 run.py --demo --seconds "$DURATION"
+        env:
+          DURATION: ${{ inputs.seconds }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sky-test
+          path: work/demo/movie.mp4
+          if-no-files-found: error
+          retention-days: 1
